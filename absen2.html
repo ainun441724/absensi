@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aplikasi Absensi Keren (One File)</title>
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* --- 1. RESET DAN FONT DASAR --- */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: #f4f7f6; /* Latar belakang lembut */
+            line-height: 1.6;
+            display: flex;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        /* --- 2. CONTAINER UTAMA --- */
+        .container {
+            width: 100%;
+            max-width: 420px; /* Batas lebar seperti aplikasi mobile */
+            background-color: #ffffff;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        /* --- 3. HEADER DAN WAKTU --- */
+        .header {
+            background-color: #007bff; /* Biru Primer yang Kuat */
+            color: white;
+            padding: 25px 20px;
+            text-align: center;
+            border-bottom-left-radius: 20px;
+            border-bottom-right-radius: 20px;
+            position: relative;
+            z-index: 10;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 10px;
+        }
+
+        .user-icon {
+            font-size: 30px;
+            margin-right: 10px;
+        }
+
+        .header h2 {
+            font-size: 1.4em;
+            font-weight: 600;
+        }
+
+        .current-time {
+            font-size: 2.2em;
+            font-weight: 700;
+            margin: 5px 0;
+        }
+
+        .current-date {
+            font-size: 0.9em;
+            font-weight: 400;
+            opacity: 0.8;
+        }
+
+        /* --- 4. AREA UTAMA (MAIN) --- */
+        .attendance-area {
+            padding: 20px;
+            margin-top: -10px;
+        }
+
+        /* --- 5. CARD STATUS KEHADIRAN --- */
+        .status-card {
+            background-color: #e6f7ff;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+            border-left: 5px solid #007bff;
+        }
+
+        /* Warna spesifik status card */
+        .status-card.hadir {
+            background-color: #e8f9e9;
+            border-left-color: #28a745; /* Hijau */
+        }
+        
+        .status-card.belum-absen {
+            background-color: #fff3cd;
+            border-left-color: #ffc107; /* Kuning */
+        }
+
+        .status-content {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .status-icon {
+            font-size: 24px;
+            color: #28a745; /* Ikon hijau untuk hadir */
+            margin-right: 10px;
+        }
+        
+        .status-card.belum-absen .status-icon {
+             color: #ffc107;
+        }
+
+
+        .status-card p {
+            font-size: 1.1em;
+            color: #333;
+            font-weight: 600;
+            margin: 0;
+        }
+
+        .status-badge {
+            background-color: #28a745;
+            color: white;
+            padding: 4px 10px;
+            border-radius: 50px;
+            font-size: 0.8em;
+            font-weight: 600;
+            margin-left: auto; /* Dorong ke kanan */
+        }
+
+        .status-card.belum-absen .status-badge {
+            background-color: #ffc107;
+            color: #333;
+        }
+        
+        .clock-details {
+            display: flex;
+            justify-content: space-around;
+            padding-top: 10px;
+            border-top: 1px solid #eee;
+        }
+
+        .clock-item {
+            text-align: center;
+        }
+
+        .clock-item small {
+            color: #666;
+            display: block;
+            font-size: 0.8em;
+        }
+
+        .clock-item p {
+            font-size: 1.5em;
+            font-weight: 700;
+            color: #007bff;
+        }
+
+        /* --- 6. TOMBOL UTAMA --- */
+        .btn-primary {
+            width: 100%;
+            padding: 15px 20px;
+            background-color: #28a745; /* Hijau untuk aksi utama */
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1em;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background-color 0.3s, transform 0.2s;
+            box-shadow: 0 4px 10px rgba(40, 167, 69, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        /* Gaya Tombol KELUAR */
+        .btn-secondary {
+            background-color: #dc3545; /* Merah untuk keluar */
+            box-shadow: 0 4px 10px rgba(220, 53, 69, 0.5);
+        }
+
+        .btn-primary:hover {
+            background-color: #218838;
+            transform: translateY(-2px);
+        }
+        
+        .btn-secondary:hover {
+            background-color: #c82333;
+        }
+
+        .btn-primary i {
+            margin-right: 10px;
+            font-size: 1.3em;
+        }
+
+        .note {
+            text-align: center;
+            font-size: 0.8em;
+            color: #999;
+            margin-top: 10px;
+            margin-bottom: 25px;
+        }
+
+        /* --- 7. RINGKASAN CUTI (SAMA DENGAN SEBELUMNYA) --- */
+        .summary-card {
+            padding: 15px;
+            background-color: #f8f9fa;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            border: 1px solid #e9ecef;
+        }
+
+        .summary-card h3 {
+            font-size: 1.1em;
+            color: #495057;
+            margin-bottom: 15px;
+            border-bottom: 1px solid #dee2e6;
+            padding-bottom: 5px;
+        }
+
+        .summary-card h3 i {
+            color: #007bff;
+            margin-right: 8px;
+        }
+
+        .summary-grid {
+            display: flex;
+            justify-content: space-around;
+            text-align: center;
+        }
+
+        .summary-item .value {
+            font-size: 2em;
+            font-weight: 700;
+            color: #dc3545;
+            margin: 0;
+        }
+
+        .summary-item small {
+            font-size: 0.8em;
+            color: #6c757d;
+        }
+
+        /* --- 8. RIWAYAT ABSENSI (TABEL) --- */
+        .recent-log h3 {
+            font-size: 1.1em;
+            color: #333;
+            margin-bottom: 15px;
+        }
+
+        .recent-log h3 i {
+            color: #6c757d;
+            margin-right: 8px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0 8px;
+        }
+
+        thead th {
+            background-color: #e9ecef;
+            color: #495057;
+            font-weight: 600;
+            padding: 10px;
+            text-align: left;
+            border-bottom: 2px solid #dee2e6;
+        }
+
+        tbody td {
+            background-color: #ffffff;
+            padding: 12px 10px;
+            font-size: 0.9em;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        /* Tampilan Status Khusus di Tabel */
+        .status-hadir {
+            color: #28a745;
+            font-weight: 600;
+        }
+
+        .status-izin {
+            color: #ffc107;
+            font-weight: 600;
+        }
+
+        .status-telat {
+            color: #dc3545;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <header class="header">
+            <div class="user-info">
+                <i class="fas fa-user-circle user-icon"></i>
+                <h2>Halo, Ainun</h2>
+            </div>
+            <div id="current-time" class="current-time">--:--:-- WIB</div>
+            <div id="current-date" class="current-date">-- Tanggal --</div>
+        </header>
+
+        <main class="attendance-area">
+            
+            <div id="status-card" class="status-card belum-absen">
+                <div class="status-content">
+                    <i id="status-icon" class="fas fa-exclamation-circle status-icon"></i>
+                    <p>Status Hari Ini</p>
+                    <span id="status-badge" class="status-badge">Belum Absen</span>
+                </div>
+                <div class="clock-details">
+                    <div class="clock-item">
+                        <small>MASUK</small>
+                        <p id="jam-masuk">--:--</p>
+                    </div>
+                    <div class="clock-item">
+                        <small>KELUAR</small>
+                        <p id="jam-keluar">--:--</p>
+                    </div>
+                </div>
+            </div>
+            
+            <button id="absen-button" class="btn-primary">
+                <i class="fas fa-fingerprint"></i>
+                ABSEN MASUK SEKARANG
+            </button>
+            <p class="note">Pastikan lokasi Anda sudah aktif.</p>
+
+            <div class="summary-card">
+                <h3><i class="fas fa-calendar-alt"></i> Ringkasan Cuti</h3>
+                <div class="summary-grid">
+                    <div class="summary-item">
+                        <p class="value">12</p>
+                        <small>Sisa Cuti Tahunan</small>
+                    </div>
+                    <div class="summary-item">
+                        <p class="value">03</p>
+                        <small>Izin Bulan Ini</small>
+                    </div>
+                </div>
+            </div>
+
+            <div class="recent-log">
+                <h3><i class="fas fa-history"></i> Riwayat Absensi Terakhir</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Tanggal</th>
+                            <th>Masuk</th>
+                            <th>Keluar</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>06 Nov</td><td>07:58</td><td>17:01</td><td class="status-hadir">Hadir</td></tr>
+                        <tr><td>05 Nov</td><td>--:--</td><td>--:--</td><td class="status-izin">Izin Sakit</td></tr>
+                        <tr><td>04 Nov</td><td>08:15</td><td>17:05</td><td class="status-telat">Terlambat</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+        </main>
+    </div>
+    
+    <script>
+        // --- JAVASCRIPT ---
+
+        // 1. UPDATE WAKTU REAL-TIME
+        function updateTime() {
+            const now = new Date();
+            const timeOptions = { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false };
+            const dateOptions = { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' };
+
+            document.getElementById('current-time').textContent = now.toLocaleTimeString('id-ID', timeOptions) + ' WIB';
+            document.getElementById('current-date').textContent = now.toLocaleDateString('id-ID', dateOptions);
+        }
+        setInterval(updateTime, 1000);
+        updateTime(); // Panggil sekali saat dimuat
+
+        // 2. LOGIKA TOMBOL ABSEN (SIMULASI)
+        const absenButton = document.getElementById('absen-button');
+        const statusCard = document.getElementById('status-card');
+        const statusBadge = document.getElementById('status-badge');
+        const statusIcon = document.getElementById('status-icon');
+        const jamMasuk = document.getElementById('jam-masuk');
+        const jamKeluar = document.getElementById('jam-keluar');
+        
+        let isMasuk = false; 
+
+        absenButton.addEventListener('click', function() {
+            const now = new Date();
+            const timeString = now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', hour12: false });
+            
+            if (!isMasuk) {
+                // ABSEN MASUK
+                jamMasuk.textContent = timeString;
+                statusCard.classList.remove('belum-absen');
+                statusCard.classList.add('hadir');
+                statusBadge.textContent = 'Hadir';
+                statusIcon.className = 'fas fa-check-circle status-icon';
+                
+                absenButton.textContent = 'ABSEN KELUAR SEKARANG';
+                absenButton.classList.remove('btn-primary');
+                absenButton.classList.add('btn-secondary');
+                
+                alert('Absen Masuk Berhasil pada ' + timeString);
+                isMasuk = true;
+            } else {
+                // ABSEN KELUAR
+                jamKeluar.textContent = timeString;
+                
+                absenButton.textContent = 'SUDAH ABSEN HARI INI';
+                absenButton.disabled = true;
+                absenButton.classList.remove('btn-secondary');
+                absenButton.style.backgroundColor = '#6c757d'; // Warna abu-abu saat dinonaktifkan
+                absenButton.style.boxShadow = 'none';
+                
+                alert('Absen Keluar Berhasil pada ' + timeString + '. Sampai jumpa besok!');
+            }
+        });
+
+    </script>
+</body>
+</html>
